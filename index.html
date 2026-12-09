@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生日快樂！</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      image-rendering: pixelated;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Courier New", monospace;
+      background: #1b1633;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    .screen {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      background:
+        linear-gradient(to bottom, #1b1633 0%, #2b2152 55%, #4d2d73 100%);
+      position: relative;
+    }
+
+    .pixel-box {
+      width: min(92vw, 760px);
+      background: #2c2450;
+      border: 6px solid #fff;
+      box-shadow: 0 0 0 6px #000;
+      padding: 24px;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    h1, h2, h3, p {
+      margin: 0;
+    }
+
+    .title {
+      font-size: clamp(28px, 5vw, 52px);
+      color: #ffd45c;
+      text-shadow:
+        3px 3px 0 #000,
+        0 0 10px rgba(255, 212, 92, 0.2);
+      margin-bottom: 16px;
+      line-height: 1.3;
+    }
+
+    .sub {
+      font-size: clamp(14px, 2.4vw, 20px);
+      color: #ffe9f6;
+      margin-bottom: 24px;
+      line-height: 1.8;
+    }
+
+    .pixel-btn {
+      background: #ff5fa2;
+      color: #fff;
+      border: 4px solid #fff;
+      box-shadow: 0 0 0 4px #000;
+      padding: 12px 22px;
+      font-size: 18px;
+      font-family: inherit;
+      cursor: pointer;
+      margin: 10px;
+      transition: transform 0.1s ease;
+    }
+
+    .pixel-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .star {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #fff28c;
+      box-shadow: 8px 0 #fff28c, 0 8px #fff28c, 8px 8px #fff28c;
+      animation: twinkle 1.8s infinite alternate;
+      opacity: 0.85;
+    }
+
+    @keyframes twinkle {
+      from { transform: scale(1); opacity: 0.4; }
+      to { transform: scale(1.3); opacity: 1; }
+    }
+
+    .main-card {
+      min-height: 100vh;
+      padding: 20px;
+      background:
+        linear-gradient(to bottom, #1a1430 0%, #32205b 55%, #5a2f73 100%);
+    }
+
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .header-box {
+      margin: 20px auto 24px;
+      padding: 18px;
+      text-align: center;
+      background: #33275d;
+      border: 5px solid #fff;
+      box-shadow: 0 0 0 5px #000;
+    }
+
+    .header-box h2 {
+      font-size: clamp(24px, 4vw, 42px);
+      color: #ffd45c;
+      text-shadow: 3px 3px 0 #000;
+      margin-bottom: 10px;
+    }
+
+    .header-box p {
+      color: #ffe6f3;
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    .scene {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card-panel {
+      background: #2b214c;
+      border: 5px solid #fff;
+      box-shadow: 0 0 0 5px #000;
+      padding: 18px;
+      min-height: 320px;
+    }
+
+    .card-panel h3 {
+      font-size: 22px;
+      color: #9cf3ff;
+      text-shadow: 2px 2px 0 #000;
+      margin-bottom: 14px;
+    }
+
+    .card-panel p {
+      line-height: 1.8;
+      color: #fff6fb;
+      font-size: 16px;
+    }
+
+    .interactive-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding-top: 10px;
+    }
+
+    /* 禮物盒 */
+    .gift {
+      position: relative;
+      width: 140px;
+      height: 120px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .gift-box {
+      position: absolute;
+      bottom: 0;
+      width: 140px;
+      height: 88px;
+      background: #ff7db7;
+      border: 4px solid #000;
+      box-shadow:
+        inset -8px -8px 0 rgba(0,0,0,0.15);
+    }
+
+    .gift-ribbon-v {
+      position: absolute;
+      left: 58px;
+      bottom: 0;
+      width: 24px;
+      height: 88px;
+      background: #ffe06a;
+      border-left: 4px solid #000;
+      border-right: 4px solid #000;
+    }
+
+    .gift-ribbon-h {
+      position: absolute;
+      left: 0;
+      bottom: 36px;
+      width: 140px;
+      height: 18px;
+      background: #ffe06a;
+      border-top: 4px solid #000;
+      border-bottom: 4px solid #000;
+    }
+
+    .gift-lid {
+      position: absolute;
+      top: 18px;
+      left: -6px;
+      width: 152px;
+      height: 26px;
+      background: #ff93c4;
+      border: 4px solid #000;
+      transition: transform 0.35s ease;
+      transform-origin: left bottom;
+    }
+
+    .gift.open .gift-lid {
+      transform: rotate(-18deg) translate(-10px, -18px);
+    }
+
+    .gift-bow-left, .gift-bow-right {
+      position: absolute;
+      top: -4px;
+      width: 30px;
+      height: 24px;
+      background: #ffe06a;
+      border: 4px solid #000;
+    }
+
+    .gift-bow-left {
+      left: 42px;
+      transform: rotate(-20deg);
+    }
+
+    .gift-bow-right {
+      right: 42px;
+      transform: rotate(20deg);
+    }
+
+    /* 蛋糕 */
+    .cake {
+      position: relative;
+      width: 170px;
+      height: 150px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .plate {
+      position: absolute;
+      bottom: 0;
+      left: 15px;
+      width: 140px;
+      height: 20px;
+      background: #d8f0ff;
+      border: 4px solid #000;
+    }
+
+    .cake-body {
+      position: absolute;
+      bottom: 20px;
+      left: 28px;
+      width: 116px;
+      height: 64px;
+      background: #ffd8ea;
+      border: 4px solid #000;
+    }
+
+    .cream {
+      position: absolute;
+      bottom: 72px;
+      left: 22px;
+      width: 128px;
+      height: 22px;
+      background: #fff;
+      border: 4px solid #000;
+    }
+
+    .candle {
+      position: absolute;
+      bottom: 92px;
+      width: 14px;
+      height: 30px;
+      background: #ff6aa8;
+      border: 3px solid #000;
+    }
+
+    .c1 { left: 42px; }
+    .c2 { left: 78px; }
+    .c3 { left: 114px; }
+
+    .flame {
+      position: absolute;
+      top: -18px;
+      left: 2px;
+      width: 8px;
+      height: 14px;
+      background: #ffd45c;
+      border: 2px solid #000;
+    }
+
+    .cake.blown .flame {
+      display: none;
+    }
+
+    .note {
+      margin-top: 8px;
+      color: #ffe06a;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .message-box {
+      margin-top: 18px;
+      background: #4a3276;
+      border: 4px solid #fff;
+      box-shadow: 0 0 0 4px #000;
+      padding: 16px;
+      text-align: left;
+    }
+
+    .message-box h3 {
+      color: #ffd45c;
+      margin-bottom: 10px;
+      font-size: 22px;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .message-box p {
+      color: #fff9fd;
+      line-height: 1.9;
+      margin-bottom: 10px;
+      white-space: pre-line;
+    }
+
+    .wish {
+      margin-top: 12px;
+      padding: 12px;
+      background: #2c2450;
+      border: 3px dashed #ffd45c;
+      color: #bff6ff;
+      font-weight: bold;
+    }
+
+    .footer-actions {
+      text-align: center;
+      margin: 28px 0 10px;
+    }
+
+    .pixel-mini {
+      font-size: 13px;
+      color: #d8d0ff;
+      line-height: 1.8;
+      margin-top: 12px;
+    }
+
+    /* 掉落特效 */
+    .falling {
+      position: fixed;
+      top: -20px;
+      font-size: 22px;
+      animation: fall linear forwards;
+      z-index: 999;
+      pointer-events: none;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0.9;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .pixel-btn {
+        width: 100%;
+        margin: 8px 0;
+      }
+
+      .scene {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 開場畫面 -->
+  <section class="screen" id="startScreen">
+    <div class="stars" id="stars"></div>
+    <div class="pixel-box">
+      <h1 class="title">HAPPY BIRTHDAY</h1>
+      <p class="sub">
+        給 <strong>最特別的你</strong> 的像素生日小賀卡<br>
+        點下開始，打開今天的生日驚喜 ✨
+      </p>
+      <button class="pixel-btn" onclick="startCard()">PRESS START</button>
+    </div>
+  </section>
+
+  <!-- 主內容 -->
+  <main class="main-card hidden" id="mainCard">
+    <div class="wrap">
+      <div class="header-box">
+        <h2>🎉 生日快樂 🎉</h2>
+        <p>
+          今天是屬於你的特別日子！<br>
+          快來點開禮物和蛋糕，解鎖生日祝福吧！
+        </p>
+      </div>
+
+      <div class="scene">
+        <div class="card-panel">
+          <h3>互動區</h3>
+          <div class="interactive-area">
+            <div class="gift" id="gift" onclick="openGift()">
+              <div class="gift-bow-left"></div>
+              <div class="gift-bow-right"></div>
+              <div class="gift-lid"></div>
+              <div class="gift-box"></div>
+              <div class="gift-ribbon-v"></div>
+              <div class="gift-ribbon-h"></div>
+            </div>
+            <div class="note">🎁 點禮物盒打開生日祝福</div>
+
+            <div class="cake" id="cake" onclick="blowCandles()">
+              <div class="candle c1"><div class="flame"></div></div>
+              <div class="candle c2"><div class="flame"></div></div>
+              <div class="candle c3"><div class="flame"></div></div>
+              <div class="cream"></div>
+              <div class="cake-body"></div>
+              <div class="plate"></div>
+            </div>
+            <div class="note">🎂 點蛋糕吹蠟燭，幫壽星許願！</div>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <h3>生日訊息</h3>
+          <div class="message-box hidden" id="messageBox">
+            <h3>給你的一封小小祝福 💌</h3>
+            <p id="birthdayText">
+生日快樂！
+希望你的每一天都充滿快樂，
+想做的事情都順順利利，
+煩惱少一點，幸福多一點。
+
+謝謝你一直都這麼可愛、這麼溫暖。
+願今年的你，也能被很多很多美好包圍！
+
+今天請你開開心心地收下這份祝福吧 ✨
+            </p>
+          </div>
+
+          <div class="wish hidden" id="wishText">
+            🌟 許願成功！願你今年一切順利、平安快樂！
+          </div>
+
+          <p class="pixel-mini">
+            小提醒：<br>
+            這裡的文字都可以改成妳想對朋友說的內容。
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-actions">
+        <button class="pixel-btn" onclick="dropHearts()">撒愛心</button>
+        <button class="pixel-btn" onclick="dropConfetti()">撒彩帶</button>
+        <button class="pixel-btn" onclick="resetCard()">重新玩一次</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // 星空背景
+    const starsContainer = document.getElementById("stars");
+    for (let i = 0; i < 28; i++) {
+      const s = document.createElement("div");
+      s.className = "star";
+      s.style.left = Math.random() * 100 + "%";
+      s.style.top = Math.random() * 100 + "%";
+      s.style.animationDelay = (Math.random() * 2) + "s";
+      starsContainer.appendChild(s);
+    }
+
+    function startCard() {
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("mainCard").classList.remove("hidden");
+      dropConfetti();
+    }
+
+    function openGift() {
+      const gift = document.getElementById("gift");
+      const messageBox = document.getElementById("messageBox");
+      gift.classList.add("open");
+      messageBox.classList.remove("hidden");
+      dropHearts();
+    }
+
+    function blowCandles() {
+      const cake = document.getElementById("cake");
+      const wishText = document.getElementById("wishText");
+      cake.classList.add("blown");
+      wishText.classList.remove("hidden");
+      dropConfetti();
+    }
+
+    function createFalling(symbol, amount) {
+      for (let i = 0; i < amount; i++) {
+        const item = document.createElement("div");
+        item.className = "falling";
+        item.textContent = symbol[Math.floor(Math.random() * symbol.length)];
+        item.style.left = Math.random() * 100 + "vw";
+        item.style.animationDuration = (2 + Math.random() * 3) + "s";
+        item.style.opacity = 0.8 + Math.random() * 0.2;
+        document.body.appendChild(item);
+
+        setTimeout(() => item.remove(), 5000);
+      }
+    }
+
+    function dropHearts() {
+      createFalling(["💖", "💗", "💕", "✨"], 24);
+    }
+
+    function dropConfetti() {
+      createFalling(["🎉", "✨", "🎊", "⭐"], 30);
+    }
+
+    function resetCard() {
+      document.getElementById("gift").classList.remove("open");
+      document.getElementById("cake").classList.remove("blown");
+      document.getElementById("messageBox").classList.add("hidden");
+      document.getElementById("wishText").classList.add("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
